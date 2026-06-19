@@ -20,6 +20,7 @@ SLIDES_REPO="https://github.com/zarazhangrui/frontend-slides.git"
 SLIDES_SHA="c28690100a289d979e5e032b44771a7c28a86e40"
 
 SKILLS_DIR="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -51,8 +52,19 @@ rm -rf "$SKILLS_DIR/frontend-slides"
 cp -r "$WORK/slides/plugins/frontend-slides/skills/frontend-slides" "$SKILLS_DIR/frontend-slides"
 chmod +x "$SKILLS_DIR/frontend-slides/scripts/"*.sh 2>/dev/null || true
 
+# --- vendored skills (authored in this repo under skills/) -------------------
+if [ -d "$SCRIPT_DIR/skills" ]; then
+  for src in "$SCRIPT_DIR/skills/"*/; do
+    [ -f "${src}SKILL.md" ] || continue
+    name="$(basename "$src")"
+    log "Installing vendored skill: $name"
+    rm -rf "$SKILLS_DIR/$name"
+    cp -r "$src" "$SKILLS_DIR/$name"
+  done
+fi
+
 log "Installed into $SKILLS_DIR:"
-for s in ui-ux-pro-max frontend-slides; do
+for s in ui-ux-pro-max frontend-slides pitch-deck; do
   if [ -f "$SKILLS_DIR/$s/SKILL.md" ]; then
     printf '  \033[1;32m✓\033[0m %s\n' "$s"
   else

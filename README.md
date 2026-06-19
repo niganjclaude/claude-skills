@@ -10,10 +10,12 @@ sessions where the home directory is wiped each time.
 |-------|--------------|----------|
 | `ui-ux-pro-max` | UI/UX design intelligence: 50+ styles, 161 color palettes, 57 font pairings, UX guidelines, charts across 10 stacks. | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) |
 | `frontend-slides` | Zero-dependency, animation-rich HTML presentations; convert PPT/PPTX to web. | [zarazhangrui/frontend-slides](https://github.com/zarazhangrui/frontend-slides) |
+| `pitch-deck` | Orchestration skill: turns a short brief into a stunning proposal/pitch deck for UX/UI, web dev, CMS maintenance & hosting. Calls `ui-ux-pro-max` (visual direction) + `frontend-slides` (generation). | vendored in this repo (`skills/pitch-deck`) |
 
 `install.sh` clones the upstreams pinned to known-good commits and installs them
-(resolving `ui-ux-pro-max`'s symlinked `data/`+`scripts/` into real files). It is
-idempotent — re-running refreshes the skills in place.
+(resolving `ui-ux-pro-max`'s symlinked `data/`+`scripts/` into real files), then
+installs any skills vendored in this repo's `skills/` directory (e.g. `pitch-deck`).
+It is idempotent — re-running refreshes the skills in place.
 
 ## Use as an environment setup script (recommended)
 
