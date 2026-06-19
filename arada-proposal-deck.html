@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arada · Global Website Digital Transformation — Proposal</title>
+
+<!-- Fonts: Playfair Display (editorial display) + Inter (body) + IBM Plex Sans Arabic (RTL parity) + JetBrains Mono (labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+/* ===========================================
+   THEME TOKENS — "Light Architectural Minimal"
+   Pure white base, crisp black ink, single refined gold accent,
+   fine architectural grid lines, generous whitespace.
+   =========================================== */
+:root{
+    --ink:#171717;            /* primary text / lines */
+    --ink-2:#44403C;          /* secondary text */
+    --muted:#6B6B66;          /* tertiary / captions */
+    --bg:#FFFFFF;             /* slide base */
+    --paper:#FAFAF9;          /* warm off-white panels */
+    --gold:#A16207;           /* refined gold accent (WCAG-checked) */
+    --gold-soft:#F4ECDD;      /* gold tint fill */
+    --line:#E5E2DC;           /* hairline */
+    --line-2:#D6D3CD;         /* stronger hairline */
+
+    --font-display:'Playfair Display', Georgia, serif;
+    --font-body:'Inter', sans-serif;
+    --font-ar:'IBM Plex Sans Arabic', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+
+    --stage-bg:#E8E6E0;       /* letterbox surround */
+    --slide-bg:#FFFFFF;
+
+    --ease:cubic-bezier(0.16,1,0.3,1);
+    --dur:0.7s;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+/* ===========================================
+   FIXED 16:9 STAGE — viewport-base.css (verbatim)
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000);}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000);}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff);}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff);}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1;}
+img,video,canvas,svg{max-width:100%;max-height:100%;}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;}
+@media print{
+    html,body{width:1920px;height:auto;overflow:visible;background:#fff;}
+    .deck-viewport{position:static;overflow:visible;background:#fff;}
+    .deck-stage{position:static;width:auto;height:auto;transform:none !important;background:none;}
+    .slide{position:relative;display:block !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;width:1920px;height:1080px;break-after:page;page-break-after:always;}
+    .slide:last-child{break-after:auto;page-break-after:auto;}
+    .deck-controls{display:none !important;}
+}
+@media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.2s !important;}
+}
+
+/* ===========================================
+   STAGE BACKGROUND — faint architectural grid
+   =========================================== */
+.deck-stage{
+    color:var(--ink);
+    font-family:var(--font-body);
+    background-color:var(--bg);
+    background-image:
+        linear-gradient(rgba(23,23,23,0.022) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(23,23,23,0.022) 1px,transparent 1px);
+    background-size:80px 80px;
+}
+
+/* ===========================================
+   SLIDE SCAFFOLD — architectural "plate"
+   =========================================== */
+.slide-inner{position:relative;width:1920px;height:1080px;}
+/* inset hairline frame = the architectural plate */
+.plate{position:absolute;inset:54px;border:1px solid var(--line-2);pointer-events:none;}
+/* small gold square at the plate's top-left corner */
+.gold-mark{position:absolute;left:54px;top:54px;width:14px;height:14px;background:var(--gold);transform:translate(-50%,-50%);}
+/* content box lives inside the plate */
+.content{position:absolute;inset:54px;padding:62px 78px;display:flex;flex-direction:column;}
+/* page number, bottom-right outside the plate line */
+.page-num{position:absolute;right:70px;bottom:64px;font-family:var(--font-mono);font-size:15px;letter-spacing:.18em;color:var(--muted);}
+.foot-brand{position:absolute;left:70px;bottom:64px;font-family:var(--font-mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
+
+/* ===========================================
+   TYPE SYSTEM
+   =========================================== */
+.kicker{display:flex;align-items:center;gap:14px;font-family:var(--font-mono);font-size:16px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:30px;}
+.kicker .dot{width:9px;height:9px;background:var(--gold);display:inline-block;}
+.kicker .sep{color:var(--line-2);}
+.kicker .ink{color:var(--ink-2);}
+
+.slide-title{font-family:var(--font-display);font-weight:700;color:var(--ink);font-size:64px;line-height:1.04;letter-spacing:-0.01em;}
+.slide-title em{font-style:italic;color:var(--gold);font-weight:600;}
+.slide-title.big{font-size:78px;}
+.lead{font-family:var(--font-body);font-weight:300;font-size:26px;line-height:1.5;color:var(--ink-2);max-width:1180px;}
+.title-rule{width:88px;height:2px;background:var(--gold);margin:26px 0 10px;}
+
+p{font-size:22px;line-height:1.55;color:var(--ink-2);font-weight:300;}
+strong{font-weight:600;color:var(--ink);}
+
+/* ===========================================
+   REUSABLE LAYOUT
+   =========================================== */
+.grid{display:grid;gap:22px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-5{grid-template-columns:repeat(5,1fr);}
+.fill{flex:1;display:flex;flex-direction:column;justify-content:center;}
+.mt-auto{margin-top:auto;}
+
+/* card — hairline architectural tile */
+.card{border:1px solid var(--line);background:#fff;padding:26px 28px;position:relative;}
+.card .idx{font-family:var(--font-mono);font-size:14px;color:var(--gold);letter-spacing:.12em;}
+.card h4{font-family:var(--font-display);font-weight:600;font-size:25px;color:var(--ink);margin:10px 0 8px;line-height:1.15;}
+.card p{font-size:17.5px;line-height:1.48;color:var(--ink-2);}
+.card.paper{background:var(--paper);}
+.card .tag{font-family:var(--font-mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
+
+/* bullet list */
+.blist{list-style:none;display:flex;flex-direction:column;gap:16px;}
+.blist li{position:relative;padding-left:30px;font-size:21px;line-height:1.45;color:var(--ink-2);font-weight:300;}
+.blist li::before{content:"";position:absolute;left:0;top:11px;width:9px;height:9px;border:1.5px solid var(--gold);}
+.blist li strong{font-weight:600;color:var(--ink);}
+
+/* mono label */
+.mono{font-family:var(--font-mono);letter-spacing:.16em;text-transform:uppercase;}
+
+/* density-safe variant for the 3x3 audience grid */
+.dense-3x3 .card{padding:18px 22px;}
+.dense-3x3 .card h4{font-size:22px;margin:8px 0 6px;}
+.dense-3x3 .card p{font-size:16px;line-height:1.4;}
+.dense-3x3 .card .tag{font-size:12px;}
+
+/* ===========================================
+   DIAGRAM — ECOSYSTEM CONSTELLATION
+   =========================================== */
+.constellation{position:relative;flex:1;}
+.const-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:200px;height:200px;border:1.5px solid var(--ink);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;z-index:3;}
+.const-core .b{font-family:var(--font-display);font-size:34px;font-weight:700;color:var(--ink);letter-spacing:.02em;}
+.const-core .s{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-top:4px;}
+.const-ring{position:absolute;left:50%;top:50%;width:660px;height:660px;border:1px dashed var(--line-2);border-radius:50%;transform:translate(-50%,-50%);}
+.node{position:absolute;width:182px;text-align:center;transform:translate(-50%,-50%);}
+.node .chip{border:1px solid var(--line-2);background:#fff;padding:13px 8px;font-size:16px;color:var(--ink);line-height:1.25;font-weight:500;}
+.node .chip .mini{display:block;font-family:var(--font-mono);font-size:11px;color:var(--gold);letter-spacing:.14em;margin-top:5px;text-transform:uppercase;}
+.geo-ring{position:absolute;font-family:var(--font-mono);font-size:13px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+
+/* ===========================================
+   DIAGRAM — IA TREE / SITEMAP
+   =========================================== */
+.tree{display:flex;flex-direction:column;align-items:center;flex:1;justify-content:center;gap:0;}
+.tree-root{border:1.5px solid var(--ink);background:#fff;padding:16px 34px;font-family:var(--font-display);font-weight:600;font-size:24px;}
+.tree-stem{width:1px;height:34px;background:var(--line-2);}
+.tree-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;}
+.tree-node{border:1px solid var(--line);background:#fff;padding:16px 16px;text-align:center;}
+.tree-node .t{font-weight:600;font-size:18px;color:var(--ink);}
+.tree-node .sub{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.4;}
+.tree-node.tmpl{border-color:var(--gold);background:var(--gold-soft);}
+
+/* ===========================================
+   DIAGRAM — JOURNEY MAPS
+   =========================================== */
+.journey{display:flex;flex-direction:column;gap:20px;flex:1;justify-content:center;}
+.journey-row{display:flex;align-items:center;gap:0;}
+.journey-label{width:210px;flex:none;}
+.journey-label .who{font-family:var(--font-display);font-size:22px;font-weight:600;color:var(--ink);}
+.journey-label .intent{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:4px;}
+.steps{display:flex;align-items:center;flex:1;}
+.step{border:1px solid var(--line-2);background:#fff;padding:13px 16px;font-size:16px;color:var(--ink-2);white-space:nowrap;}
+.step.end{border-color:var(--gold);background:var(--gold);color:#fff;font-weight:600;}
+.arrow{flex:1;height:1px;background:var(--line-2);position:relative;min-width:18px;}
+.arrow::after{content:"";position:absolute;right:0;top:50%;width:7px;height:7px;border-top:1px solid var(--line-2);border-right:1px solid var(--line-2);transform:translateY(-50%) rotate(45deg);}
+
+/* ===========================================
+   DIAGRAM — WORDPRESS LAYER STACK
+   =========================================== */
+.stack{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center;}
+.layer{border:1px solid var(--line-2);background:#fff;padding:22px 30px;display:flex;align-items:center;gap:28px;}
+.layer .ly-no{font-family:var(--font-mono);font-size:14px;color:var(--gold);width:42px;}
+.layer .ly-t{font-family:var(--font-display);font-size:24px;font-weight:600;color:var(--ink);width:330px;}
+.layer .ly-d{font-size:17.5px;color:var(--ink-2);flex:1;}
+.layer.core{background:var(--ink);border-color:var(--ink);}
+.layer.core .ly-t{color:#fff;}
+.layer.core .ly-d{color:#D6D3CD;}
+.layer.core .ly-no{color:var(--gold);}
+
+/* ===========================================
+   DIAGRAM — WORKFLOW SWIMLANE
+   =========================================== */
+.flow{display:flex;align-items:stretch;gap:0;flex:1;max-height:230px;}
+.flow-step{border:1px solid var(--line-2);background:#fff;flex:1;padding:24px 22px;display:flex;flex-direction:column;justify-content:center;}
+.flow-step .fn{font-family:var(--font-mono);font-size:13px;color:var(--gold);letter-spacing:.14em;}
+.flow-step .ft{font-family:var(--font-display);font-size:23px;font-weight:600;margin-top:8px;}
+.flow-step .fd{font-size:15.5px;color:var(--ink-2);margin-top:8px;line-height:1.4;}
+.flow-step.gate{background:var(--gold-soft);border-color:var(--gold);}
+.flow-conn{width:34px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--line-2);font-size:24px;}
+
+/* ===========================================
+   DIAGRAM — INTEGRATION HUB
+   =========================================== */
+.hub{position:relative;flex:1;}
+.hub-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:220px;height:130px;border:1.5px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;}
+.hub-core .b{font-family:var(--font-display);font-weight:700;font-size:26px;}
+.hub-core .s{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;margin-top:5px;}
+.spoke{position:absolute;width:230px;transform:translate(-50%,-50%);}
+.spoke .sk{border:1px solid var(--line-2);background:#fff;padding:14px 16px;text-align:center;}
+.spoke .sk .skt{font-weight:600;font-size:18px;color:var(--ink);}
+.spoke .sk .skd{font-size:13.5px;color:var(--muted);margin-top:4px;}
+
+/* ===========================================
+   DIAGRAM — QUADRANTS
+   =========================================== */
+.quad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0;flex:1;border:1px solid var(--line-2);}
+.qcell{padding:34px 38px;border:1px solid var(--line);display:flex;flex-direction:column;}
+.qcell .qn{font-family:var(--font-mono);font-size:13px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;}
+.qcell h4{font-family:var(--font-display);font-size:28px;font-weight:600;margin:10px 0 12px;}
+.qcell .target{margin-top:auto;font-family:var(--font-mono);font-size:14px;color:var(--ink);border-top:1px solid var(--line);padding-top:12px;}
+.qcell .target b{color:var(--gold);}
+
+/* ===========================================
+   DIAGRAM — ROADMAP HORIZON
+   =========================================== */
+.horizon{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:0;flex:1;}
+.hz{padding:30px 32px;border:1px solid var(--line);display:flex;flex-direction:column;}
+.hz.now{background:var(--gold-soft);border-color:var(--gold);}
+.hz .hzh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;}
+.hz .hzh .when{font-family:var(--font-mono);font-size:13px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;}
+.hz h4{font-family:var(--font-display);font-size:30px;font-weight:700;margin-bottom:16px;}
+.hz ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.hz li{font-size:16.5px;color:var(--ink-2);padding-left:22px;position:relative;line-height:1.35;}
+.hz li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border:1.5px solid var(--gold);}
+.hz.now li::before{background:var(--gold);}
+.launchline{font-family:var(--font-mono);font-size:13px;color:var(--ink);margin-top:auto;padding-top:14px;border-top:1px dashed var(--gold);}
+
+/* ===========================================
+   DIAGRAM — DELIVERY PHASES
+   =========================================== */
+.phases{display:flex;flex-direction:column;gap:0;flex:1;justify-content:center;}
+.phase{display:flex;align-items:center;gap:24px;padding:15px 0;border-bottom:1px solid var(--line);}
+.phase:last-child{border-bottom:none;}
+.phase .pn{font-family:var(--font-mono);font-size:15px;color:var(--gold);width:46px;}
+.phase .pt{font-family:var(--font-display);font-size:23px;font-weight:600;width:360px;color:var(--ink);}
+.phase .pd{font-size:17px;color:var(--ink-2);flex:1;}
+.phase .bar{width:200px;height:8px;background:var(--paper);position:relative;flex:none;}
+.phase .bar i{position:absolute;top:0;height:100%;background:var(--gold);}
+
+/* ===========================================
+   TABLE — COMMERCIAL
+   =========================================== */
+.ctable{width:100%;border-collapse:collapse;}
+.ctable th,.ctable td{text-align:left;padding:18px 22px;border-bottom:1px solid var(--line);font-size:18px;}
+.ctable th{font-family:var(--font-mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;}
+.ctable td.lbl{font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--ink);width:360px;}
+.ctable td .desc{color:var(--ink-2);font-weight:300;}
+.ctable tr.accent td.lbl{color:var(--gold);}
+
+/* ===========================================
+   RTL / ARABIC PARITY SLIDE
+   =========================================== */
+.mirror{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;border:1px solid var(--line-2);}
+.pane{padding:0;display:flex;flex-direction:column;}
+.pane .pane-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+.pane.ltr{border-right:1px solid var(--line-2);}
+.mockhdr{display:flex;align-items:center;gap:14px;padding:20px 26px;border-bottom:1px solid var(--line);}
+.mockhdr .logo{font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--ink);}
+.mocknav{display:flex;gap:18px;font-size:13px;color:var(--muted);}
+.mockbody{padding:26px;flex:1;display:flex;flex-direction:column;gap:14px;}
+.mockh1{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--ink);line-height:1.1;}
+.mockline{height:9px;background:var(--paper);}
+.mockcta{align-self:flex-start;background:var(--gold);color:#fff;padding:11px 22px;font-size:14px;font-weight:600;}
+.pane.rtl{direction:rtl;font-family:var(--font-ar);}
+.pane.rtl .mocknav{flex-direction:row-reverse;}
+.pane.rtl .mockcta{align-self:flex-end;}
+.pane.rtl .mockh1,.pane.rtl .mocknav,.pane.rtl .logo{font-family:var(--font-ar);}
+
+/* ===========================================
+   COVER / SECTION / CLOSE
+   =========================================== */
+.cover .content{justify-content:flex-end;}
+.cover-kicker{font-family:var(--font-mono);font-size:18px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px;}
+.cover h1{font-family:var(--font-display);font-weight:800;font-size:104px;line-height:0.98;letter-spacing:-0.02em;color:var(--ink);max-width:1480px;}
+.cover h1 em{font-style:italic;color:var(--gold);font-weight:700;}
+.cover .cover-sub{margin-top:34px;font-size:25px;font-weight:300;color:var(--ink-2);max-width:1080px;line-height:1.5;}
+.cover .cover-meta{display:flex;gap:46px;margin-top:48px;font-family:var(--font-mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.cover .cover-meta b{color:var(--ink);font-weight:500;}
+.cover-corner{position:absolute;right:78px;top:120px;text-align:right;font-family:var(--font-mono);font-size:14px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;line-height:1.9;}
+
+.statement .content{justify-content:center;}
+.statement .big-q{font-family:var(--font-display);font-size:60px;font-weight:600;line-height:1.18;color:var(--ink);max-width:1480px;}
+.statement .big-q em{font-style:italic;color:var(--gold);}
+
+/* ===========================================
+   ANIMATIONS — calm, editorial, staggered
+   =========================================== */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);}
+.slide.visible .reveal{opacity:1;transform:translateY(0);}
+.reveal-blur{opacity:0;filter:blur(8px);transition:opacity 0.9s var(--ease),filter 0.9s var(--ease);}
+.slide.visible .reveal-blur{opacity:1;filter:blur(0);}
+.slide.visible .reveal:nth-child(1){transition-delay:.06s;}
+.slide.visible .reveal:nth-child(2){transition-delay:.14s;}
+.slide.visible .reveal:nth-child(3){transition-delay:.22s;}
+.slide.visible .reveal:nth-child(4){transition-delay:.30s;}
+.slide.visible .reveal:nth-child(5){transition-delay:.38s;}
+.slide.visible .reveal:nth-child(6){transition-delay:.46s;}
+.slide.visible .reveal:nth-child(7){transition-delay:.54s;}
+.slide.visible .reveal:nth-child(8){transition-delay:.62s;}
+/* generic delay helpers for grid children */
+.d1{transition-delay:.10s !important;}.d2{transition-delay:.18s !important;}.d3{transition-delay:.26s !important;}
+.d4{transition-delay:.34s !important;}.d5{transition-delay:.42s !important;}.d6{transition-delay:.50s !important;}
+.d7{transition-delay:.58s !important;}.d8{transition-delay:.66s !important;}.d9{transition-delay:.74s !important;}
+
+/* ===========================================
+   DECK CHROME — progress + nav (outside stage)
+   =========================================== */
+.progress-track{position:fixed;left:0;top:0;height:3px;width:100%;background:transparent;z-index:1000;}
+.progress-bar{height:100%;width:0;background:var(--gold);transition:width .4s var(--ease);}
+.nav-hint{position:fixed;right:22px;bottom:20px;z-index:1000;font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:#8a857c;text-transform:uppercase;}
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer;}
+.edit-toggle{position:fixed;top:18px;left:18px;z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s ease;background:var(--ink);color:#fff;border:none;width:42px;height:42px;font-size:18px;cursor:pointer;border-radius:2px;}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto;}
+.edit-toggle.active{background:var(--gold);}
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ============ SLIDE 1 · COVER ============ -->
+<section class="slide cover active">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="cover-corner reveal">Confidential<br>Proposal · July 2026</div>
+        <div class="content">
+            <div class="cover-kicker reveal">Arada Group — Digital Transformation</div>
+            <h1 class="reveal">Transforming Arada.com into a <em>scalable digital ecosystem</em></h1>
+            <p class="cover-sub reveal">A strategic transformation programme for brand, business growth and customer engagement — built on enterprise WordPress, bilingual by design, future-ready by architecture.</p>
+            <div class="cover-meta reveal">
+                <span>Global Website<br><b>Digital Transformation</b></span>
+                <span>Submission<br><b>17 July 2026</b></span>
+                <span>Launch Target<br><b>End Q4 2026</b></span>
+            </div>
+        </div>
+        <div class="foot-brand">Arada · Global Website</div>
+        <div class="page-num">01 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 2 · ECOSYSTEM ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Understanding <span class="sep">/</span><span class="ink">01</span></div>
+            <h2 class="slide-title reveal">We see Arada as <em>you</em> see Arada</h2>
+            <p class="lead reveal" style="margin-top:18px;">Not a property company with a website — a diversified lifestyle &amp; real estate <strong>ecosystem</strong> spanning developments, destinations and business verticals across four markets.</p>
+            <div class="constellation reveal" style="margin-top:8px;">
+                <div class="const-ring"></div>
+                <div class="const-core"><span class="b">ARADA</span><span class="s">The Ecosystem</span></div>
+                <!-- 9 verticals positioned around the ring -->
+                <div class="node" style="left:50%;top:7%;"><div class="chip">Real Estate<span class="mini">Development</span></div></div>
+                <div class="node" style="left:79%;top:16%;"><div class="chip">Hospitality &amp; Entertainment</div></div>
+                <div class="node" style="left:93%;top:50%;"><div class="chip">Lifestyle Destinations</div></div>
+                <div class="node" style="left:79%;top:84%;"><div class="chip">Wellness &amp; Fitness</div></div>
+                <div class="node" style="left:50%;top:93%;"><div class="chip">Asset Management</div></div>
+                <div class="node" style="left:21%;top:84%;"><div class="chip">Construction &amp; Industrial</div></div>
+                <div class="node" style="left:7%;top:50%;"><div class="chip">Customer Care &amp; Services</div></div>
+                <div class="node" style="left:21%;top:16%;"><div class="chip">Foundation &amp; ESG</div></div>
+                <div class="geo-ring" style="left:50%;top:1%;transform:translateX(-50%);">UAE · KSA · London · Australia</div>
+            </div>
+        </div>
+        <div class="foot-brand">Strategic Positioning</div>
+        <div class="page-num">02 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 3 · COMPLEXITY CHALLENGE ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Understanding <span class="sep">/</span><span class="ink">02</span></div>
+            <h2 class="slide-title reveal">Scale has outpaced the current site</h2>
+            <p class="lead reveal" style="margin-top:16px;">The ambition is real — but complexity hides it. The transformation challenge is to turn breadth into <strong>clarity</strong>.</p>
+            <div class="grid grid-4 fill" style="flex:0;margin-top:40px;gap:0;border:1px solid var(--line-2);">
+                <div class="qcell reveal d1" style="border:none;border-right:1px solid var(--line);"><div class="qn">Verticals</div><h4 style="font-size:56px;">9</h4><p style="font-size:16px;">Distinct business areas to structure intuitively.</p></div>
+                <div class="qcell reveal d2" style="border:none;border-right:1px solid var(--line);"><div class="qn">Audiences</div><h4 style="font-size:56px;">9</h4><p style="font-size:16px;">Each arriving with a different intent and journey.</p></div>
+                <div class="qcell reveal d3" style="border:none;border-right:1px solid var(--line);"><div class="qn">Languages</div><h4 style="font-size:56px;">2+</h4><p style="font-size:16px;">English &amp; Arabic at launch, with full parity and RTL.</p></div>
+                <div class="qcell reveal d4" style="border:none;"><div class="qn">Markets</div><h4 style="font-size:56px;">4</h4><p style="font-size:16px;">UAE, KSA, London, Australia — and growing.</p></div>
+            </div>
+            <p class="reveal d5 mono" style="margin-top:34px;font-size:16px;color:var(--gold);letter-spacing:.16em;">THE METHOD IN ONE LINE → COMPLEXITY, MADE SIMPLE.</p>
+        </div>
+        <div class="foot-brand">Strategic Positioning</div>
+        <div class="page-num">03 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 4 · NINE AUDIENCES ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Understanding <span class="sep">/</span><span class="ink">03</span></div>
+            <h2 class="slide-title reveal">Nine audiences, nine intentions</h2>
+            <p class="lead reveal" style="margin-top:12px;">One platform serves all — without diluting any. Best-in-class is the shortest path from intent to action.</p>
+            <div class="grid grid-3 fill dense-3x3" style="flex:0;margin-top:26px;">
+                <div class="card reveal d1"><span class="tag">Buy</span><h4>Prospective home buyers</h4><p>Find, compare and register interest in developments.</p></div>
+                <div class="card reveal d1"><span class="tag">Invest</span><h4>Investors</h4><p>Track record, returns and corporate confidence.</p></div>
+                <div class="card reveal d2"><span class="tag">Buy · Global</span><h4>International buyers</h4><p>Remote discovery, trust signals, frictionless enquiry.</p></div>
+                <div class="card reveal d2"><span class="tag">Invest · Private</span><h4>Ultra high net worth</h4><p>Flagship developments and discreet, direct contact.</p></div>
+                <div class="card reveal d3"><span class="tag">Partner</span><h4>Brokers &amp; agents</h4><p>Inventory, collateral and registration (portal roadmap).</p></div>
+                <div class="card reveal d3"><span class="tag">Partner</span><h4>Partners &amp; suppliers</h4><p>Clear routes to engage and transact with Arada.</p></div>
+                <div class="card reveal d4"><span class="tag">Inform</span><h4>Media</h4><p>Newsroom, press kits and downloadable assets.</p></div>
+                <div class="card reveal d4"><span class="tag">Join</span><h4>Prospective employees</h4><p>Culture, EVP and a smooth application path.</p></div>
+                <div class="card reveal d5"><span class="tag">Inform</span><h4>Corporate stakeholders</h4><p>Governance, ESG and the full Arada story.</p></div>
+            </div>
+        </div>
+        <div class="foot-brand">Strategic Positioning</div>
+        <div class="page-num">04 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 5 · STRATEGIC POSITIONING ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Our Thesis <span class="sep">/</span><span class="ink">04</span></div>
+            <h2 class="slide-title reveal">This is a transformation, not a redesign</h2>
+            <p class="lead reveal" style="margin-top:14px;">Five pillars carry the programme — from strategy through to measurable growth.</p>
+            <div class="grid grid-5 fill" style="flex:0;margin-top:40px;">
+                <div class="card paper reveal d1"><span class="idx">01</span><h4>Brand-grade experience</h4><p>A best-in-class platform that reflects Arada's scale and ambition.</p></div>
+                <div class="card paper reveal d2"><span class="idx">02</span><h4>Audience journeys</h4><p>Intent-first paths for nine distinct audiences.</p></div>
+                <div class="card paper reveal d3"><span class="idx">03</span><h4>Future-proof WordPress</h4><p>Enterprise architecture, optimised and scalable.</p></div>
+                <div class="card paper reveal d4"><span class="idx">04</span><h4>Marketing-led governance</h4><p>Content managed with minimal developer dependency.</p></div>
+                <div class="card paper reveal d5"><span class="idx">05</span><h4>Growth &amp; measurement</h4><p>SEO, performance and conversion engineered in.</p></div>
+            </div>
+            <p class="reveal d6" style="margin-top:38px;font-size:23px;color:var(--ink);font-family:var(--font-display);font-style:italic;">"Strategy, experience, platform, governance and growth — delivered as one programme."</p>
+        </div>
+        <div class="foot-brand">Strategic Positioning</div>
+        <div class="page-num">05 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 6 · EXPERIENCE STRATEGY ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>UX · IA <span class="sep">/</span><span class="ink">05</span></div>
+            <h2 class="slide-title reveal">Audience-led, intent-first information architecture</h2>
+            <p class="lead reveal" style="margin-top:14px;">We organise around audience intent and the Arada ecosystem — never the internal org chart. Three lenses unify every journey.</p>
+            <div class="grid grid-3 fill" style="flex:0;margin-top:44px;">
+                <div class="card reveal d1" style="padding:38px 36px;"><span class="idx">Lens 01</span><h4 style="font-size:30px;">Discover the brand</h4><p style="font-size:19px;">Who Arada is — the ecosystem, the vision, the track record, ESG and people.</p></div>
+                <div class="card reveal d2" style="padding:38px 36px;"><span class="idx">Lens 02</span><h4 style="font-size:30px;">Explore developments &amp; destinations</h4><p style="font-size:19px;">Immersive, repeatable templates that scale across projects and places.</p></div>
+                <div class="card reveal d3" style="padding:38px 36px;"><span class="idx">Lens 03</span><h4 style="font-size:30px;">Engage &amp; enquire</h4><p style="font-size:19px;">Every path resolves to a measurable action, wired to Salesforce.</p></div>
+            </div>
+            <p class="reveal d4 mono" style="margin-top:40px;font-size:15px;color:var(--muted);letter-spacing:.16em;">DISCOVER → EXPLORE → ENGAGE · ONE COHERENT EXPERIENCE LAYER</p>
+        </div>
+        <div class="foot-brand">UX &amp; Information Architecture</div>
+        <div class="page-num">06 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 7 · SITEMAP ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>UX · IA <span class="sep">/</span><span class="ink">06</span></div>
+            <h2 class="slide-title reveal">A scalable hub-and-spoke sitemap</h2>
+            <p class="lead reveal" style="margin-top:12px;">New verticals, developments and markets slot in without restructuring — because the structure is built from <strong>repeatable templates</strong>.</p>
+            <div class="tree reveal d2" style="margin-top:18px;">
+                <div class="tree-root">Arada.com</div>
+                <div class="tree-stem"></div>
+                <div class="tree-row" style="margin-bottom:16px;">
+                    <div class="tree-node"><div class="t">Developments</div><div class="sub">Listing → Detail template</div></div>
+                    <div class="tree-node"><div class="t">Destinations &amp; Lifestyle</div><div class="sub">Listing → Detail template</div></div>
+                    <div class="tree-node"><div class="t">About Arada</div><div class="sub">The ecosystem · verticals</div></div>
+                    <div class="tree-node"><div class="t">Investors &amp; Corporate</div><div class="sub">Track record · governance</div></div>
+                </div>
+                <div class="tree-row">
+                    <div class="tree-node"><div class="t">Newsroom</div><div class="sub">Editorial · press assets</div></div>
+                    <div class="tree-node"><div class="t">Careers</div><div class="sub">EVP · vacancies · apply</div></div>
+                    <div class="tree-node"><div class="t">Foundation &amp; ESG</div><div class="sub">Impact · sustainability</div></div>
+                    <div class="tree-node tmpl"><div class="t">Enquire / Contact</div><div class="sub">Lead capture → Salesforce</div></div>
+                </div>
+            </div>
+            <p class="reveal d4 mono" style="margin-top:26px;font-size:14px;color:var(--gold);letter-spacing:.16em;">GOLD = REPEATABLE TEMPLATE · SCALE WITHOUT DEVELOPERS</p>
+        </div>
+        <div class="foot-brand">UX &amp; Information Architecture</div>
+        <div class="page-num">07 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 8 · NAVIGATION PRINCIPLES ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>UX · IA <span class="sep">/</span><span class="ink">07</span></div>
+            <h2 class="slide-title reveal">Navigation principles: progressive disclosure</h2>
+            <p class="lead reveal" style="margin-top:14px;">Surface the right depth at the right moment — so users never feel the org-chart complexity beneath.</p>
+            <div class="grid grid-2 fill" style="flex:0;margin-top:34px;column-gap:80px;">
+                <ul class="blist reveal d1">
+                    <li><strong>Consistent placement</strong> across every page type; current location always highlighted.</li>
+                    <li><strong>Ecosystem mega-menu</strong> — organised by verticals &amp; destinations, not a flat page list.</li>
+                    <li><strong>Audience-aware entry points</strong> guide buyers, investors, brokers and talent to the right hub.</li>
+                </ul>
+                <ul class="blist reveal d2">
+                    <li><strong>Breadcrumbs</strong> for 3+ level hierarchies; predictable back behaviour with state preserved.</li>
+                    <li><strong>Persistent enquiry CTA</strong> — unobtrusive but always within reach.</li>
+                    <li><strong>Mobile keeps key actions reachable</strong>; no mixing of navigation patterns at the same level.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="foot-brand">UX &amp; Information Architecture</div>
+        <div class="page-num">08 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 9 · CONTENT ARCHITECTURE ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>UX · IA <span class="sep">/</span><span class="ink">08</span></div>
+            <h2 class="slide-title reveal">Content modelled as reusable objects</h2>
+            <p class="lead reveal" style="margin-top:12px;">Model once, publish everywhere — in two languages. One <strong>Development</strong> object powers its listing, detail, map and related-content blocks.</p>
+            <div class="grid grid-4 fill" style="flex:0;margin-top:34px;">
+                <div class="card reveal d1"><span class="tag">Object</span><h4>Development</h4><p>Status, location, units, gallery, masterplan, related.</p></div>
+                <div class="card reveal d1"><span class="tag">Object</span><h4>Destination</h4><p>Story, amenities, media, nearby developments.</p></div>
+                <div class="card reveal d2"><span class="tag">Object</span><h4>Unit / Residence</h4><p>Type, price band, floorplan, availability.</p></div>
+                <div class="card reveal d2"><span class="tag">Object</span><h4>Article / News</h4><p>Editorial, categories, press assets, SEO fields.</p></div>
+                <div class="card reveal d3"><span class="tag">Object</span><h4>Leadership</h4><p>Profiles, roles, governance relationships.</p></div>
+                <div class="card reveal d3"><span class="tag">Object</span><h4>Vacancy</h4><p>Department, location, requirements, apply flow.</p></div>
+                <div class="card reveal d4"><span class="tag">Object</span><h4>Investor Update</h4><p>Reports, milestones, performance data.</p></div>
+                <div class="card paper reveal d4" style="border-color:var(--gold);"><span class="tag">Principle</span><h4>EN / AR parity</h4><p>Parity enforced at the model level — never an afterthought.</p></div>
+            </div>
+        </div>
+        <div class="foot-brand">UX &amp; Information Architecture</div>
+        <div class="page-num">09 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 10 · JOURNEY MAPS ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>UX · IA <span class="sep">/</span><span class="ink">09</span></div>
+            <h2 class="slide-title reveal">The proof: journeys from intent to action</h2>
+            <p class="lead reveal" style="margin-top:12px;">Every journey ends in a measurable action wired to Salesforce.</p>
+            <div class="journey reveal d2" style="margin-top:14px;">
+                <div class="journey-row">
+                    <div class="journey-label"><div class="who">Home buyer</div><div class="intent">Buy</div></div>
+                    <div class="steps">
+                        <div class="step">Home</div><div class="arrow"></div>
+                        <div class="step">Developments</div><div class="arrow"></div>
+                        <div class="step">Filter</div><div class="arrow"></div>
+                        <div class="step">Detail</div><div class="arrow"></div>
+                        <div class="step end">Register interest → Lead</div>
+                    </div>
+                </div>
+                <div class="journey-row">
+                    <div class="journey-label"><div class="who">UHNW investor</div><div class="intent">Invest · Private</div></div>
+                    <div class="steps">
+                        <div class="step">Investors hub</div><div class="arrow"></div>
+                        <div class="step">Track record / AUM</div><div class="arrow"></div>
+                        <div class="step">Flagship development</div><div class="arrow"></div>
+                        <div class="step end">Private / RM enquiry</div>
+                    </div>
+                </div>
+                <div class="journey-row">
+                    <div class="journey-label"><div class="who">Broker / agent</div><div class="intent">Partner</div></div>
+                    <div class="steps">
+                        <div class="step">Brokers entry</div><div class="arrow"></div>
+                        <div class="step">Inventory &amp; collateral</div><div class="arrow"></div>
+                        <div class="step end">Register (portal roadmap)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="foot-brand">UX &amp; Information Architecture</div>
+        <div class="page-num">10 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 11 · ARABIC / RTL ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>UX · IA <span class="sep">/</span><span class="ink">10</span></div>
+            <h2 class="slide-title reveal">Arabic is a first-class experience</h2>
+            <p class="lead reveal" style="margin-top:12px;">Not a translation layer — full RTL mirroring with content &amp; functionality <strong>parity</strong>, and a mobile-first canvas throughout.</p>
+            <div class="mirror reveal d2" style="margin-top:22px;max-height:430px;">
+                <div class="pane ltr">
+                    <div class="pane-bar"><span>English · LTR</span><span>EN</span></div>
+                    <div class="mockhdr"><span class="logo">ARADA</span><span class="mocknav"><span>Developments</span><span>Destinations</span><span>Investors</span></span></div>
+                    <div class="mockbody"><div class="mockh1">A new way to live</div><div class="mockline" style="width:80%;"></div><div class="mockline" style="width:65%;"></div><div class="mockcta">Register interest</div></div>
+                </div>
+                <div class="pane rtl">
+                    <div class="pane-bar" style="direction:ltr;"><span>AR</span><span>عربي · RTL</span></div>
+                    <div class="mockhdr"><span class="mocknav"><span>المشاريع</span><span>الوجهات</span><span>المستثمرون</span></span><span class="logo">أرادَه</span></div>
+                    <div class="mockbody"><div class="mockh1">طريقة جديدة للحياة</div><div class="mockline" style="width:80%;align-self:flex-end;"></div><div class="mockline" style="width:65%;align-self:flex-end;"></div><div class="mockcta">سجّل اهتمامك</div></div>
+                </div>
+            </div>
+            <p class="reveal d4 mono" style="margin-top:22px;font-size:14px;color:var(--gold);letter-spacing:.16em;">MIRRORED LAYOUT · NAVIGATION · ICONOGRAPHY · NUMBER &amp; DATE FORMATS · FUTURE-LANGUAGE READY</p>
+        </div>
+        <div class="foot-brand">UX &amp; Information Architecture</div>
+        <div class="page-num">11 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 12 · ACCESSIBILITY ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>UX · IA <span class="sep">/</span><span class="ink">11</span></div>
+            <h2 class="slide-title reveal">Accessible &amp; usable by design</h2>
+            <p class="lead reveal" style="margin-top:14px;">Target <strong>WCAG 2.1 AA</strong> (standard to confirm) — applied equally across English and Arabic.</p>
+            <div class="grid grid-3 fill" style="flex:0;margin-top:36px;">
+                <div class="card reveal d1"><h4>Perceivable</h4><p>Contrast ≥ 4.5:1, descriptive alt text, colour never the sole signal.</p></div>
+                <div class="card reveal d1"><h4>Operable</h4><p>Full keyboard navigation, visible focus, reduced-motion support.</p></div>
+                <div class="card reveal d2"><h4>Understandable</h4><p>Semantic heading hierarchy, clear labels, predictable patterns.</p></div>
+                <div class="card reveal d2"><h4>Robust</h4><p>Valid semantic markup; screen-reader parity in EN &amp; AR.</p></div>
+                <div class="card reveal d3"><h4>Touch-ready</h4><p>≥ 44px targets, comfortable spacing, mobile-first ergonomics.</p></div>
+                <div class="card paper reveal d3" style="border-color:var(--gold);"><h4>AA Conformance</h4><p>Tested and documented as part of QA — not assumed.</p></div>
+            </div>
+        </div>
+        <div class="foot-brand">UX &amp; Information Architecture</div>
+        <div class="page-num">12 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 13 · EXPERIENCE DIRECTION ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Creative <span class="sep">/</span><span class="ink">12</span></div>
+            <h2 class="slide-title reveal">Premium but clean — the design gets out of the way</h2>
+            <p class="lead reveal" style="margin-top:14px;">Architecture and lifestyle do the talking. One design system, expressed in the right voice for each audience.</p>
+            <div class="grid grid-3 fill" style="flex:0;margin-top:34px;">
+                <div class="card reveal d1" style="padding:0;overflow:hidden;">
+                    <div style="height:150px;background:linear-gradient(135deg,#2b2926,#6f6a62);"></div>
+                    <div style="padding:24px 26px;"><h4>Immersive developments</h4><p>Cinematic media, galleries, interactive masterplans, related discovery.</p></div>
+                </div>
+                <div class="card reveal d2" style="padding:0;overflow:hidden;">
+                    <div style="height:150px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;"><span style="font-family:var(--font-display);font-style:italic;font-size:30px;color:var(--ink);">Newsroom</span></div>
+                    <div style="padding:24px 26px;"><h4>Editorial storytelling</h4><p>A genuine newsroom driving organic visibility and non-branded traffic.</p></div>
+                </div>
+                <div class="card reveal d3" style="padding:0;overflow:hidden;">
+                    <div style="height:150px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;"><span style="width:46px;height:46px;border:1.5px solid var(--gold);"></span><span style="width:46px;height:46px;background:var(--gold-soft);"></span></div>
+                    <div style="padding:24px 26px;"><h4>Investor clarity</h4><p>Calm, structured, credible — and conversion-led enquiry throughout.</p></div>
+                </div>
+            </div>
+        </div>
+        <div class="foot-brand">Creative &amp; Experience Direction</div>
+        <div class="page-num">13 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 14 · MODULAR DESIGN SYSTEM ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Creative <span class="sep">/</span><span class="ink">13</span></div>
+            <h2 class="slide-title reveal">Components, not pages</h2>
+            <p class="lead reveal" style="margin-top:14px;">Marketing assembles new pages from a governed kit — EN/AR-aware and accessible by default.</p>
+            <div class="reveal d2" style="margin-top:50px;display:flex;align-items:center;gap:0;flex:1;max-height:300px;">
+                <div style="flex:1;border:1px solid var(--line-2);padding:30px;text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:center;">
+                    <div class="mono" style="font-size:13px;color:var(--gold);">STEP 01</div>
+                    <h4 style="font-family:var(--font-display);font-size:28px;margin:12px 0;">Atomic components</h4>
+                    <p style="font-size:16px;">Hero · gallery · stat · CTA · listing · map · quote · timeline</p>
+                </div>
+                <div class="flow-conn" style="font-size:30px;">→</div>
+                <div style="flex:1;border:1px solid var(--line-2);padding:30px;text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:center;">
+                    <div class="mono" style="font-size:13px;color:var(--gold);">STEP 02</div>
+                    <h4 style="font-family:var(--font-display);font-size:28px;margin:12px 0;">Templates</h4>
+                    <p style="font-size:16px;">Development · Destination · Newsroom · Investor · Careers</p>
+                </div>
+                <div class="flow-conn" style="font-size:30px;">→</div>
+                <div style="flex:1;border:1px solid var(--gold);background:var(--gold-soft);padding:30px;text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:center;">
+                    <div class="mono" style="font-size:13px;color:var(--gold);">STEP 03</div>
+                    <h4 style="font-family:var(--font-display);font-size:28px;margin:12px 0;">Pages</h4>
+                    <p style="font-size:16px;">Assembled by marketing — no developer dependency.</p>
+                </div>
+            </div>
+        </div>
+        <div class="foot-brand">Creative &amp; Experience Direction</div>
+        <div class="page-num">14 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 15 · WORDPRESS ARCHITECTURE ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Technical <span class="sep">/</span><span class="ink">14</span></div>
+            <h2 class="slide-title reveal">Enterprise WordPress, engineered to scale</h2>
+            <p class="lead reveal" style="margin-top:10px;">WordPress stays — the strategic CMS — and we make it behave like an enterprise platform.</p>
+            <div class="stack reveal d2" style="margin-top:16px;">
+                <div class="layer"><div class="ly-no">L1</div><div class="ly-t">Content layer</div><div class="ly-d">Structured content models, governed blocks, EN/AR parity.</div></div>
+                <div class="layer core"><div class="ly-no">L2</div><div class="ly-t">WordPress core / CMS</div><div class="ly-d">Custom theme + component system, roles &amp; workflows, hardened &amp; optimised.</div></div>
+                <div class="layer"><div class="ly-no">L3</div><div class="ly-t">API layer</div><div class="ly-d">API-first, headless-ready where it adds value; flexible integration surface.</div></div>
+                <div class="layer"><div class="ly-no">L4</div><div class="ly-t">Presentation</div><div class="ly-d">Mobile-first, accessible, performant templates &amp; design system.</div></div>
+                <div class="layer"><div class="ly-no">L5</div><div class="ly-t">Integrations</div><div class="ly-d">Salesforce, analytics &amp; future services — added without re-platforming.</div></div>
+            </div>
+        </div>
+        <div class="foot-brand">Technical Approach</div>
+        <div class="page-num">15 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 16 · GOVERNANCE WORKFLOW ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Technical <span class="sep">/</span><span class="ink">15</span></div>
+            <h2 class="slide-title reveal">Marketing-led publishing, with control</h2>
+            <p class="lead reveal" style="margin-top:12px;">Role-based access, structured approvals, version control and audit trails — minimal developer dependency.</p>
+            <div class="flow reveal d2" style="margin-top:40px;">
+                <div class="flow-step"><div class="fn">01</div><div class="ft">Draft</div><div class="fd">Authors build pages from the component kit.</div></div>
+                <div class="flow-conn">→</div>
+                <div class="flow-step"><div class="fn">02</div><div class="ft">Review</div><div class="fd">Editorial &amp; brand review with inline comments.</div></div>
+                <div class="flow-conn">→</div>
+                <div class="flow-step gate"><div class="fn">03</div><div class="ft">EN / AR parity gate</div><div class="fd">Both languages verified before approval.</div></div>
+                <div class="flow-conn">→</div>
+                <div class="flow-step"><div class="fn">04</div><div class="ft">Approve &amp; publish</div><div class="fd">Staging → production, fully audit-logged.</div></div>
+            </div>
+            <p class="reveal d4 mono" style="margin-top:38px;font-size:14px;color:var(--muted);letter-spacing:.16em;">VERSION CONTROL · AUDIT TRAILS · SEPARATE STAGING &amp; PRODUCTION ENVIRONMENTS</p>
+        </div>
+        <div class="foot-brand">Technical Approach</div>
+        <div class="page-num">16 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 17 · INTEGRATIONS / SALESFORCE ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Technical <span class="sep">/</span><span class="ink">16</span></div>
+            <h2 class="slide-title reveal">API-first &amp; Salesforce-ready from day one</h2>
+            <p class="lead reveal" style="margin-top:10px;">Lead flows to Salesforce at launch; an extensible foundation for the wider enterprise stack.</p>
+            <div class="hub reveal d2" style="margin-top:4px;">
+                <div class="hub-core"><span class="b">WordPress</span><span class="s">API Layer</span></div>
+                <div class="spoke" style="left:18%;top:26%;"><div class="sk"><div class="skt">Salesforce</div><div class="skd">Lead capture · CRM-driven (roadmap)</div></div></div>
+                <div class="spoke" style="left:82%;top:26%;"><div class="sk"><div class="skt">Analytics</div><div class="skd">GA4 / tag management · reporting</div></div></div>
+                <div class="spoke" style="left:14%;top:74%;"><div class="sk"><div class="skt">Marketing automation</div><div class="skd">Future CRM-driven journeys</div></div></div>
+                <div class="spoke" style="left:86%;top:74%;"><div class="sk"><div class="skt">Future services</div><div class="skd">DAM · search · personalisation</div></div></div>
+                <div class="spoke" style="left:50%;top:90%;transform:translate(-50%,-50%);"><div class="sk"><div class="skt">Consent &amp; privacy</div><div class="skd">Cookie consent · data governance</div></div></div>
+            </div>
+            <p class="reveal d4 mono" style="margin-top:8px;font-size:13px;color:var(--muted);letter-spacing:.14em;text-align:center;">EXACT SALESFORCE PRODUCTS &amp; LAUNCH INTEGRATIONS TO BE CONFIRMED IN CHEMISTRY SESSION</p>
+        </div>
+        <div class="foot-brand">Technical Approach</div>
+        <div class="page-num">17 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 18 · PERFORMANCE / SEO / SECURITY / OPS ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Technical <span class="sep">/</span><span class="ink">17</span></div>
+            <h2 class="slide-title reveal">Fast, findable, secure, well-operated</h2>
+            <div class="quad reveal d2" style="margin-top:26px;">
+                <div class="qcell"><div class="qn">Performance</div><h4>Core Web Vitals</h4><p style="font-size:17px;">Media optimisation, CDN, lazy loading, reserved layout space.</p><div class="target">Target → <b>CWV "Good"</b></div></div>
+                <div class="qcell"><div class="qn">Discovery</div><h4>SEO foundation</h4><p style="font-size:17px;">Clean semantics, schema, hreflang EN/AR, sitemaps, redirects.</p><div class="target">Goal → <b>Non-branded organic growth</b></div></div>
+                <div class="qcell"><div class="qn">Trust</div><h4>Security hardening</h4><p style="font-size:17px;">Least-privilege roles, secure integrations, consent &amp; privacy.</p><div class="target">Outcome → <b>Stable &amp; secure platform</b></div></div>
+                <div class="qcell"><div class="qn">Operations</div><h4>Hosting &amp; analytics</h4><p style="font-size:17px;">Staging/production environments, dashboards mapped to success metrics.</p><div class="target">Measure → <b>Engagement · leads · conversion</b></div></div>
+            </div>
+        </div>
+        <div class="foot-brand">Technical Approach</div>
+        <div class="page-num">18 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 19 · ROADMAP ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Roadmap <span class="sep">/</span><span class="ink">18</span></div>
+            <h2 class="slide-title reveal">Ambitious vision, honest sequencing</h2>
+            <p class="lead reveal" style="margin-top:10px;">We launch the right MVP foundation for Q4 2026 — then sequence ambition. We won't pretend every feature ships at launch.</p>
+            <div class="horizon reveal d2" style="margin-top:20px;">
+                <div class="hz now">
+                    <div class="hzh"><h4>Launch</h4><span class="when">Now · Q4 2026</span></div>
+                    <ul>
+                        <li>Core rebuild on enterprise WordPress</li>
+                        <li>English + Arabic, full RTL &amp; parity</li>
+                        <li>IA / UX / UI + modular design system</li>
+                        <li>CMS governance · key templates</li>
+                        <li>Lead journeys · Salesforce readiness</li>
+                        <li>SEO · performance · accessibility · analytics</li>
+                        <li>Launch + hypercare</li>
+                    </ul>
+                    <div class="launchline">◆ COMMITTED LAUNCH SCOPE</div>
+                </div>
+                <div class="hz">
+                    <div class="hzh"><h4>Next</h4><span class="when">Post-launch</span></div>
+                    <ul>
+                        <li>AI-powered search</li>
+                        <li>Personalisation &amp; geo-targeting</li>
+                        <li>Dynamic content &amp; CTAs</li>
+                        <li>Broker / partner portal readiness</li>
+                        <li>CRO &amp; experimentation framework</li>
+                    </ul>
+                    <div class="launchline" style="border-top-color:var(--line-2);color:var(--muted);">SEQUENCED</div>
+                </div>
+                <div class="hz">
+                    <div class="hzh"><h4>Later</h4><span class="when">Mature state</span></div>
+                    <ul>
+                        <li>Customer account areas</li>
+                        <li>Secure document access</li>
+                        <li>Predictive personalisation</li>
+                        <li>Conversational assistants &amp; AI content</li>
+                        <li>Loyalty &amp; engagement services</li>
+                    </ul>
+                    <div class="launchline" style="border-top-color:var(--line-2);color:var(--muted);">ARCHITECTED FOR</div>
+                </div>
+            </div>
+        </div>
+        <div class="foot-brand">Future-State Roadmap</div>
+        <div class="page-num">19 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 20 · DELIVERY ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Delivery <span class="sep">/</span><span class="ink">19</span></div>
+            <h2 class="slide-title reveal">A phased programme, Aug 2026 → Q4 2026</h2>
+            <p class="lead reveal" style="margin-top:8px;">Clear gates, parallel workstreams — design and architecture run concurrently; migration begins during build.</p>
+            <div class="phases reveal d2" style="margin-top:14px;">
+                <div class="phase"><span class="pn">01</span><span class="pt">Discovery &amp; current-state audit</span><span class="pd">Content, technical, SEO, analytics &amp; integration baseline.</span><span class="bar"><i style="left:0;width:16%;"></i></span></div>
+                <div class="phase"><span class="pn">02</span><span class="pt">Strategy &amp; IA</span><span class="pd">Audience strategy, sitemap, content model, governance.</span><span class="bar"><i style="left:10%;width:18%;"></i></span></div>
+                <div class="phase"><span class="pn">03</span><span class="pt">UX / UI design</span><span class="pd">Wireframes → design system → key templates (EN + AR).</span><span class="bar"><i style="left:22%;width:24%;"></i></span></div>
+                <div class="phase"><span class="pn">04</span><span class="pt">Architecture &amp; WordPress build</span><span class="pd">Theme, components, templates, workflows &amp; permissions.</span><span class="bar"><i style="left:38%;width:34%;"></i></span></div>
+                <div class="phase"><span class="pn">05</span><span class="pt">Integrations &amp; content migration</span><span class="pd">Salesforce + analytics; structured migration into the model.</span><span class="bar"><i style="left:58%;width:24%;"></i></span></div>
+                <div class="phase"><span class="pn">06</span><span class="pt">QA · accessibility · performance · security</span><span class="pd">Cross-device &amp; EN/AR parity testing.</span><span class="bar"><i style="left:74%;width:16%;"></i></span></div>
+                <div class="phase"><span class="pn">07</span><span class="pt">Launch · hypercare · optimisation</span><span class="pd">Controlled go-live, stabilisation, measurement-led iteration.</span><span class="bar"><i style="left:88%;width:12%;background:var(--ink);"></i></span></div>
+            </div>
+        </div>
+        <div class="foot-brand">Delivery Approach</div>
+        <div class="page-num">20 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 21 · TEAM ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Team <span class="sep">/</span><span class="ink">20</span></div>
+            <h2 class="slide-title reveal">Senior-led, integrated, embedded</h2>
+            <p class="lead reveal" style="margin-top:14px;">One accountable pod — strategy, experience design and engineering working as a single team alongside Arada.</p>
+            <div class="grid grid-4 fill" style="flex:0;margin-top:36px;">
+                <div class="card reveal d1"><span class="tag">Lead</span><h4>Strategy &amp; account lead</h4><p>Owns the business outcome and the client relationship.</p></div>
+                <div class="card reveal d1"><span class="tag">Experience</span><h4>IA / UX &amp; design</h4><p>Architecture, journeys, design system, EN/AR.</p></div>
+                <div class="card reveal d2"><span class="tag">Engineering</span><h4>WordPress tech lead + engineers</h4><p>Architecture, build, integrations, performance.</p></div>
+                <div class="card reveal d2"><span class="tag">Quality</span><h4>QA / accessibility + PM</h4><p>Testing, governance cadence, delivery assurance.</p></div>
+            </div>
+            <p class="reveal d3 mono" style="margin-top:36px;font-size:14px;color:var(--muted);letter-spacing:.16em;">CLEAR RACI · REGULAR GOVERNANCE CADENCE · KNOWLEDGE TRANSFER &amp; FULL HANDOVER</p>
+        </div>
+        <div class="foot-brand">Team &amp; Delivery</div>
+        <div class="page-num">21 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 22 · DIFFERENTIATION ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Why Us <span class="sep">/</span><span class="ink">21</span></div>
+            <h2 class="slide-title reveal">A rare combination</h2>
+            <div class="grid grid-4 fill" style="flex:0;margin-top:34px;">
+                <div class="card paper reveal d1"><span class="idx">01</span><h4>Senior-led strategy</h4><p>Strategists in the room — not just builders.</p></div>
+                <div class="card paper reveal d1"><span class="idx">02</span><h4>Ecosystem experience</h4><p>Real estate &amp; multi-vertical corporate fluency.</p></div>
+                <div class="card paper reveal d2"><span class="idx">03</span><h4>Design + delivery</h4><p>One partner, strategy through code.</p></div>
+                <div class="card paper reveal d2"><span class="idx">04</span><h4>Enterprise WordPress</h4><p>Scale, security &amp; governance expertise.</p></div>
+                <div class="card paper reveal d3"><span class="idx">05</span><h4>Salesforce-ready</h4><p>Built for CRM-driven growth from day one.</p></div>
+                <div class="card paper reveal d3"><span class="idx">06</span><h4>Arabic / RTL fluency</h4><p>First-class bilingual, regional market understanding.</p></div>
+                <div class="card paper reveal d4"><span class="idx">07</span><h4>Performance &amp; SEO</h4><p>Measurable growth in organic, engagement &amp; leads.</p></div>
+                <div class="card reveal d4" style="border-color:var(--gold);background:var(--gold-soft);"><span class="idx">08</span><h4>Pragmatic ambition</h4><p>Bold roadmap, honest launch scope.</p></div>
+            </div>
+        </div>
+        <div class="foot-brand">Differentiation</div>
+        <div class="page-num">22 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 23 · COMMERCIAL ============ -->
+<section class="slide">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>Commercial <span class="sep">/</span><span class="ink">22</span></div>
+            <h2 class="slide-title reveal">Transparent &amp; de-risked</h2>
+            <p class="lead reveal" style="margin-top:10px;">Clear one-time implementation, optional future phases, and stated run costs — detailed figures in the appendix.</p>
+            <table class="ctable reveal d2" style="margin-top:24px;">
+                <tr><th>Component</th><th>Structure</th></tr>
+                <tr><td class="lbl">One-time implementation</td><td><span class="desc">Phased by milestone, Discovery → Launch — clearly itemised.</span></td></tr>
+                <tr class="accent"><td class="lbl">Optional future phases</td><td><span class="desc">AI search, personalisation, portals, account areas, CRO — discrete, separately priced.</span></td></tr>
+                <tr><td class="lbl">Hosting · licensing · subscriptions</td><td><span class="desc">Environments, CDN, third-party licences, monitoring — stated as run-rate.</span></td></tr>
+                <tr><td class="lbl">Maintenance &amp; optimisation retainer</td><td><span class="desc">Support, performance/SEO optimisation, governance &amp; roadmap delivery.</span></td></tr>
+                <tr><td class="lbl">Assumptions, exclusions &amp; dependencies</td><td><span class="desc">Content readiness, translation ownership, licences, approvals, integration access, migration volume.</span></td></tr>
+            </table>
+        </div>
+        <div class="foot-brand">Commercial Framing</div>
+        <div class="page-num">23 / 24</div>
+    </div>
+</section>
+
+<!-- ============ SLIDE 24 · CLOSE ============ -->
+<section class="slide statement">
+    <div class="slide-inner">
+        <div class="plate"></div><div class="gold-mark"></div>
+        <div class="content">
+            <div class="kicker reveal"><span class="dot"></span>The Partnership Ahead</div>
+            <div class="big-q reveal reveal-blur">A future-proof digital foundation for Arada's next decade — beginning with chemistry, and a <em>focused, confident launch</em>.</div>
+            <div class="title-rule reveal" style="margin-top:34px;"></div>
+            <div class="reveal" style="margin-top:26px;display:flex;gap:46px;font-family:var(--font-mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);">
+                <span>Next → <b style="color:var(--ink);">Chemistry session</b></span>
+                <span>Submission → <b style="color:var(--ink);">17 July 2026</b></span>
+                <span>Launch → <b style="color:var(--ink);">End Q4 2026</b></span>
+            </div>
+            <p class="reveal" style="margin-top:42px;font-family:var(--font-display);font-style:italic;font-size:26px;color:var(--gold);">Transforming Arada.com into a scalable digital ecosystem.</p>
+        </div>
+        <div class="foot-brand">Arada · Global Website</div>
+        <div class="page-num">24 / 24</div>
+    </div>
+</section>
+
+</main>
+</div>
+
+<!-- Deck chrome -->
+<div class="nav-hint">← → / Space · Press E to edit</div>
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Edit mode (E)">✎</button>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Fixed 16:9 stage scaled uniformly to the viewport.
+   =========================================== */
+class SlidePresentation{
+    constructor(){
+        this.slides=Array.from(document.querySelectorAll('.slide'));
+        this.current=0;
+        this.stage=document.getElementById('deckStage');
+        this.bar=document.getElementById('progressBar');
+        this.setupScale();
+        this.setupKeyboard();
+        this.setupTouch();
+        this.setupWheel();
+        this.show(0);
+    }
+    setupScale(){
+        const scale=()=>{
+            const f=Math.min(window.innerWidth/1920,window.innerHeight/1080);
+            const x=(window.innerWidth-1920*f)/2;
+            const y=(window.innerHeight-1080*f)/2;
+            this.stage.style.transform=`translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize',scale);
+    }
+    setupKeyboard(){
+        document.addEventListener('keydown',(e)=>{
+            if(e.target.getAttribute&&e.target.getAttribute('contenteditable')==='true')return;
+            if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.next();}
+            else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.prev();}
+            else if(e.key==='Home'){this.show(0);}
+            else if(e.key==='End'){this.show(this.slides.length-1);}
+        });
+    }
+    setupTouch(){
+        let sx=0,sy=0;
+        document.addEventListener('touchstart',(e)=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY;},{passive:true});
+        document.addEventListener('touchend',(e)=>{
+            const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+            if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>50){dx<0?this.next():this.prev();}
+        },{passive:true});
+    }
+    setupWheel(){
+        let lock=false;
+        window.addEventListener('wheel',(e)=>{
+            if(lock)return;
+            if(Math.abs(e.deltaY)<24)return;
+            lock=true;
+            e.deltaY>0?this.next():this.prev();
+            setTimeout(()=>lock=false,700);
+        },{passive:true});
+    }
+    next(){this.show(this.current+1);}
+    prev(){this.show(this.current-1);}
+    show(i){
+        this.current=Math.max(0,Math.min(i,this.slides.length-1));
+        this.slides.forEach((s,idx)=>{
+            s.classList.toggle('active',idx===this.current);
+            s.classList.toggle('visible',idx===this.current);
+        });
+        if(this.bar)this.bar.style.width=((this.current+1)/this.slides.length*100)+'%';
+    }
+}
+
+/* ===========================================
+   INLINE EDITING — JS hover with grace period
+   =========================================== */
+class InlineEditor{
+    constructor(){
+        this.isActive=false;
+        this.toggleBtn=document.getElementById('editToggle');
+        this.editable='.slide-title,.lead,p,h4,.big-q,.cover-sub,.card .tag,.step,.flow-step .ft,.hz h4,.hz li,.phase .pt,.ctable td';
+        this.bind();
+        this.restore();
+    }
+    bind(){
+        const hot=document.querySelector('.edit-hotzone'),btn=this.toggleBtn;let t=null;
+        const showBtn=()=>{clearTimeout(t);btn.classList.add('show');};
+        const hideBtn=()=>{t=setTimeout(()=>{if(!this.isActive)btn.classList.remove('show');},400);};
+        hot.addEventListener('mouseenter',showBtn);hot.addEventListener('mouseleave',hideBtn);
+        btn.addEventListener('mouseenter',()=>clearTimeout(t));btn.addEventListener('mouseleave',hideBtn);
+        btn.addEventListener('click',()=>this.toggle());
+        hot.addEventListener('click',()=>this.toggle());
+        document.addEventListener('keydown',(e)=>{
+            if((e.key==='e'||e.key==='E')&&e.target.getAttribute('contenteditable')!=='true'){this.toggle();}
+            if(e.key==='s'&&(e.ctrlKey||e.metaKey)&&this.isActive){e.preventDefault();this.save();}
+        });
+    }
+    toggle(){
+        this.isActive=!this.isActive;
+        this.toggleBtn.classList.toggle('active',this.isActive);
+        this.toggleBtn.classList.toggle('show',this.isActive);
+        document.querySelectorAll(this.editable).forEach(el=>{
+            el.setAttribute('contenteditable',this.isActive?'true':'false');
+            el.style.outline=this.isActive?'1px dashed rgba(161,98,7,.5)':'none';
+        });
+        if(!this.isActive)this.save();
+    }
+    save(){
+        const data={};
+        document.querySelectorAll('.slide').forEach((s,i)=>data[i]=s.innerHTML);
+        try{localStorage.setItem('arada-deck',JSON.stringify(data));}catch(e){}
+    }
+    restore(){
+        try{
+            const raw=localStorage.getItem('arada-deck');if(!raw)return;
+            const data=JSON.parse(raw),slides=document.querySelectorAll('.slide');
+            Object.keys(data).forEach(i=>{if(slides[i])slides[i].innerHTML=data[i];});
+        }catch(e){}
+    }
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+    window.deck=new SlidePresentation();
+    window.editor=new InlineEditor();
+});
+</script>
+</body>
+</html>
